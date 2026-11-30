@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from smack_store_release import validate_files, PLATFORM
+from smack_store_release import validate_current_files as validate_files, PLATFORM
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'willitmod-dev-5tratsmack'
@@ -68,7 +68,7 @@ assert APP_REF=='ghcr.io/willitmod/5tratsmack-app:0.11.22-hero.6fc6597c3aba@sha2
 
 # Admit the exact new package only after all frozen historical identities above.
 STORE=validate_files()
-assert STORE['channel']==CHANNEL.upper() and STORE['previousVersion']==PACKAGE_VERSION
+assert STORE['channel']==CHANNEL.upper() and STORE['historicalPreviousVersion']==PACKAGE_VERSION
 PACKAGE_VERSION=VERSION=STORE['version']
 REVISION=STORE['sourceRevision']
 APP_REF=STORE['imageRef']

@@ -25,6 +25,12 @@ class PowPowPackageVersionCorrectionTests(unittest.TestCase):
         for path in ROOT.glob('*.json'):
             shutil.copy2(path, root / path.name)
         shutil.copy2(ROOT / 'README.md', root / 'README.md')
+        (root / 'scripts').mkdir()
+        shutil.copy2(ROOT / 'scripts/smack_store_release.py', root / 'scripts/smack_store_release.py')
+        evidence = ROOT / 'release-records/smack-0.11.24-protected-image.json'
+        if evidence.exists():
+            (root / 'release-records').mkdir()
+            shutil.copy2(evidence, root / 'release-records' / evidence.name)
         original = correction.git
         patcher = patch.object(correction, 'git', side_effect=lambda _root, *args: original(ROOT, *args))
         patcher.start()

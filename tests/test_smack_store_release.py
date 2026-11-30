@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import shutil
+from unittest.mock import patch
 import sys
 import tempfile
 import unittest
@@ -24,13 +26,13 @@ def historical(path):
 class SmackStoreReleaseTests(unittest.TestCase):
     def test_six_exact_fields_reverse_to_the_complete_real_prior_model(self):
         r = release.record()
-        current = yaml.safe_load((ROOT / APP / "docker-compose.yml").read_bytes())
+        current = release.previous_worker_model(APP, yaml.safe_load((ROOT / APP / "docker-compose.yml").read_bytes()))
         prior = yaml.safe_load(historical(APP + "/docker-compose.yml"))
         self.assertEqual(release.previous_store_model(APP, current), prior)
         self.assertEqual(release.previous_store_model(APP, prior), prior)
         self.assertEqual(release.digest(current), r["runtimeContract"]["afterModelSHA256"])
         self.assertEqual(len(r["runtimeContract"]["changes"]), 6)
-        self.assertEqual(release.package_version(APP, r["previousVersion"]), r["version"])
+        self.assertEqual(release.package_version(APP, r["previousVersion"]), release.worker_record()["version"])
         with self.assertRaises(AssertionError):
             release.package_version(APP, "unreviewed-old-version")
 
@@ -88,7 +90,7 @@ class SmackStoreReleaseTests(unittest.TestCase):
         r = release.record()
         for filename in ("umbrel-app.yml", "5tratstore-app.yml"):
             path = APP + "/" + filename
-            current = yaml.safe_load((ROOT / path).read_bytes())
+            current = yaml.safe_load(release.previous_worker_bytes(ROOT, path, (ROOT / path).read_bytes()))
             old = yaml.safe_load(historical(path))
             self.assertEqual(current.pop("version"), r["version"])
             self.assertEqual(old.pop("version"), r["previousVersion"])
@@ -96,12 +98,119 @@ class SmackStoreReleaseTests(unittest.TestCase):
             self.assertEqual(current, old)
         self.assertEqual((ROOT / APP / "umbrel-app.yml").read_bytes(), (ROOT / APP / "5tratstore-app.yml").read_bytes())
 
+    def test_worker_successor_is_exact_and_version_adapters_are_idempotent(self):
+        r = release.worker_record()
+        current = yaml.safe_load((ROOT / APP / "docker-compose.yml").read_bytes())
+        previous = release.previous_worker_model(APP, current)
+        self.assertEqual(release.digest(current), r["runtimeContract"]["afterModelSHA256"])
+        self.assertEqual(release.digest(previous), r["runtimeContract"]["beforeModelSHA256"])
+        self.assertEqual(len(r["runtimeContract"]["changes"]), 5)
+        for version in (release.record()["previousVersion"], r["previousVersion"], r["version"]):
+            self.assertEqual(release.package_version(APP, version), r["version"])
+        for key in ("APP_VERSION", "FIVETRAT_RELEASE_TAG", "APP_REVISION", "APP_IMAGE", "APP_PLATFORM"):
+            changed = copy.deepcopy(current)
+            changed["services"]["app"]["environment"][key] = "unreviewed"
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                release.previous_worker_model(APP, changed)
+        self.assertEqual(release.validate_current_files()["imageRef"], r["imageRef"])
+
+    def test_worker_package_bytes_and_editable_record_fail_closed(self):
+        r = release.worker_record()
+        for name in [*r["packageFiles"], "README.md"]:
+            raw = (ROOT / name).read_bytes()
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                release.previous_worker_bytes(ROOT, name, raw + b"unreviewed")
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            changed = copy.deepcopy(r)
+            changed["imageRef"] = "moving:latest"
+            (root / release.WORKER_RECORD).write_text(json.dumps(changed))
+            with self.assertRaises(AssertionError):
+                release.worker_record(root)
+
+    def test_worker_publication_rejects_wrong_identity_missing_architecture_and_failed_checks(self):
+        row = release.worker_record()
+        if "publication" not in row:
+            self.skipTest("Draft placeholder has no final publication evidence")
+        proof = json.loads((ROOT / row["publication"]["path"]).read_bytes())
+        mutations = [("version", "0.11.23"), ("sourceRevision", "0" * 40),
+                     ("indexDigest", "sha256:" + "0" * 64), ("platforms", {"arm64": proof["platforms"]["arm64"]})]
+        for arch in ("amd64", "arm64"):
+            for key in ("layerInspectionPassed", "runtimeSmoke"):
+                changed = copy.deepcopy(proof["platforms"])
+                changed[arch][key] = False
+                mutations.append(("platforms", changed))
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            evidence = root / row["publication"]["path"]
+            evidence.parent.mkdir()
+            for key, value in mutations:
+                changed = copy.deepcopy(proof)
+                changed[key] = value
+                contents = json.dumps(changed).encode()
+                evidence.write_bytes(contents)
+                rebound = copy.deepcopy(row)
+                rebound["publication"]["sha256"] = release.sha256(contents)
+                with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                    release.validate_worker_publication(root, rebound)
+
+    def test_powpow_release_time_gates_admit_only_exact_smack_successor(self):
+        historical = release.record()
+        worker = release.worker_record()
+        support = {"SMACK-STORE-UPDATE-2026-10-15.json", release.WORKER_RECORD,
+                   "scripts/smack_store_release.py", "README.md", "tests/test_smack_platform_delivery.py",
+                   historical["publication"]["path"], historical["platformDelivery"]["path"],
+                   *historical["frozenRecords"]}
+        if "publication" in worker:
+            support.add(worker["publication"]["path"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(ROOT / APP, root / APP)
+            for name in support:
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / name, destination)
+            for name in worker["packageFiles"]:
+                (root / name).write_bytes(release.previous_worker_bytes(ROOT, name, (ROOT / name).read_bytes()))
+            def git(*arguments):
+                return subprocess.check_output(["git", *arguments], cwd=root, stderr=subprocess.DEVNULL)
+            git("init", "--quiet")
+            git("add", ".")
+            git("-c", "user.name=Disposable Test", "-c", "user.email=unit@example.invalid",
+                "commit", "--quiet", "-m", "Synthetic exact Smack predecessor")
+            baseline = git("rev-parse", "HEAD").decode().strip()
+            for name in worker["packageFiles"]:
+                shutil.copy2(ROOT / name, root / name)
+            for filename in ("powpow_pool_stability_release.py", "powpow_share_partition_release.py"):
+                spec = importlib.util.spec_from_file_location("powpow_smack_scope", ROOT / "scripts" / filename)
+                gate = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(gate)
+                with self.subTest(gate=filename), patch.object(gate, "BASELINE", baseline):
+                    gate.validate_baseline(root)
+                    name = APP + "/5tratstore-app.yml"
+                    original = (root / name).read_bytes()
+                    (root / name).write_bytes(original + b"\n# unreviewed Smack bytes\n")
+                    try:
+                        with self.assertRaises(AssertionError):
+                            gate.validate_baseline(root)
+                    finally:
+                        (root / name).write_bytes(original)
+                    extra = root / "willitmod-dev-unreviewed" / "docker-compose.yml"
+                    extra.parent.mkdir()
+                    extra.write_text("services: {}\n")
+                    try:
+                        with self.assertRaisesRegex(AssertionError, "file set"):
+                            gate.validate_baseline(root)
+                    finally:
+                        extra.unlink()
+                        extra.parent.rmdir()
+
     def test_current_metadata_validator_uses_new_package_without_losing_old_proofs(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/validate-5tratsmack-metadata.py")],
                                 capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(release.record()["version"], result.stdout)
-        self.assertIn(release.SOURCE, result.stdout)
+        self.assertIn(release.worker_record()["version"], result.stdout)
+        self.assertIn(release.WORKER_SOURCE, result.stdout)
 
 
 if __name__ == "__main__":

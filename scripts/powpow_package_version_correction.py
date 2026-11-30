@@ -69,7 +69,14 @@ def validate_files(root=ROOT):
         info = path.lstat()
         assert stat.S_ISREG(info.st_mode), 'Correction file is not regular: ' + name
         assert stat.S_IMODE(info.st_mode) == int(entries[name], 8) & 0o777, 'Correction file mode changed: ' + name
-        assert path.read_bytes() == expected_bytes(name, root), 'Unreviewed correction bytes: ' + name
+        current = path.read_bytes()
+        if name == 'README.md' and (root / 'SMACK-WORKER-FLEET-2026-11-30.json').is_file():
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('smack_worker_readme_predecessor', root / 'scripts/smack_store_release.py')
+            smack_successor = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smack_successor)
+            current = smack_successor.previous_worker_bytes(root, name, current)
+        assert current == expected_bytes(name, root), 'Unreviewed correction bytes: ' + name
 
 
 def validate(root=ROOT):
