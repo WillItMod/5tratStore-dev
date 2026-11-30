@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import shutil
+from unittest.mock import patch
 import sys
 import tempfile
 import unittest
@@ -151,6 +153,57 @@ class SmackStoreReleaseTests(unittest.TestCase):
                 rebound["publication"]["sha256"] = release.sha256(contents)
                 with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
                     release.validate_worker_publication(root, rebound)
+
+    def test_powpow_release_time_gates_admit_only_exact_smack_successor(self):
+        historical = release.record()
+        worker = release.worker_record()
+        support = {"SMACK-STORE-UPDATE-2026-10-15.json", release.WORKER_RECORD,
+                   "scripts/smack_store_release.py", "README.md", "tests/test_smack_platform_delivery.py",
+                   historical["publication"]["path"], historical["platformDelivery"]["path"],
+                   *historical["frozenRecords"]}
+        if "publication" in worker:
+            support.add(worker["publication"]["path"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(ROOT / APP, root / APP)
+            for name in support:
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / name, destination)
+            for name in worker["packageFiles"]:
+                (root / name).write_bytes(release.previous_worker_bytes(ROOT, name, (ROOT / name).read_bytes()))
+            def git(*arguments):
+                return subprocess.check_output(["git", *arguments], cwd=root, stderr=subprocess.DEVNULL)
+            git("init", "--quiet")
+            git("add", ".")
+            git("-c", "user.name=Disposable Test", "-c", "user.email=unit@example.invalid",
+                "commit", "--quiet", "-m", "Synthetic exact Smack predecessor")
+            baseline = git("rev-parse", "HEAD").decode().strip()
+            for name in worker["packageFiles"]:
+                shutil.copy2(ROOT / name, root / name)
+            for filename in ("powpow_pool_stability_release.py", "powpow_share_partition_release.py"):
+                spec = importlib.util.spec_from_file_location("powpow_smack_scope", ROOT / "scripts" / filename)
+                gate = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(gate)
+                with self.subTest(gate=filename), patch.object(gate, "BASELINE", baseline):
+                    gate.validate_baseline(root)
+                    name = APP + "/5tratstore-app.yml"
+                    original = (root / name).read_bytes()
+                    (root / name).write_bytes(original + b"\n# unreviewed Smack bytes\n")
+                    try:
+                        with self.assertRaises(AssertionError):
+                            gate.validate_baseline(root)
+                    finally:
+                        (root / name).write_bytes(original)
+                    extra = root / "willitmod-dev-unreviewed" / "docker-compose.yml"
+                    extra.parent.mkdir()
+                    extra.write_text("services: {}\n")
+                    try:
+                        with self.assertRaisesRegex(AssertionError, "file set"):
+                            gate.validate_baseline(root)
+                    finally:
+                        extra.unlink()
+                        extra.parent.rmdir()
 
     def test_current_metadata_validator_uses_new_package_without_losing_old_proofs(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/validate-5tratsmack-metadata.py")],
