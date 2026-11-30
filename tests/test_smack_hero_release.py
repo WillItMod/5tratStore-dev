@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];APP='willitmod-dev-5tratsmack'
 SPEC=importlib.util.spec_from_file_location('smack_store_release',ROOT/'scripts/smack_store_release.py')
 STORE=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(STORE)
 package_version=STORE.package_version
-store_record=STORE.record
+store_record=STORE.current_record
 REF='ghcr.io/willitmod/5tratsmack-app:0.11.22-hero.6fc6597c3aba@sha256:304566aaf4374398d10e53612f1b1ccce89344e6fcf4a51293006d9c8f2111e9'
 OLD='ghcr.io/willitmod/5tratsmack-app:0.11.21@sha256:09f3dc1eea85942781e4127b6d8836c32c7fa61a0a45cbffb99b40509c38e3bb'
 def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':')).encode()).hexdigest()

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "appId": "willitmod-dev-5tratsmack",
+  "channel": "DEV",
+  "baselineCommit": "18d92f5b0877bba721e47ffb8d3b9750af7ca0aa",
+  "version": "0.11.24-dev",
+  "previousVersion": "0.11.23-dev",
+  "compiledCoreVersion": "0.11.24",
+  "sourceRevision": "760a2c89f6b5e96fef36fc4cb8e19c2ebcbccd38",
+  "sourcePullRequest": "https://github.com/WillItMod/5tratSmack-private/pull/95",
+  "imageRef": "ghcr.io/willitmod/5tratsmack-app:0.11.24@sha256:683bdfe30ca109427f6f2d3d302fb23792118faf94aa6f021ba7e284eccd498d",
+  "releaseNotePrefix": "Keeps named Smack workers active from recent accepted shares, including when Orbit telemetry is unavailable. Worker names remain visible without inventing hardware telemetry. Existing node, pool and trading images, wallets, mining settings, ports and stored data are retained.",
+  "runtimeContract": {
+    "beforeModelSHA256": "a81cd0de21cf8bed773bafc172e1b01cd163a790ae66804c57f1a8bc6c2026d2",
+    "afterModelSHA256": "6222eb359bf2a0b0c5f5c46f5aa6147532214dbc9d9484bbb531ebd2dff3d4ad",
+    "changes": [
+      {
+        "path": [
+          "services",
+          "app",
+          "image"
+        ],
+        "before": "ghcr.io/willitmod/5tratsmack-app:0.11.23-store.42ef8e00bbdf@sha256:598071c0e8a0e01e837b1b8c375c71390d75e2180673ea5dff1af1b613f50404",
+        "after": "ghcr.io/willitmod/5tratsmack-app:0.11.24@sha256:683bdfe30ca109427f6f2d3d302fb23792118faf94aa6f021ba7e284eccd498d"
+      },
+      {
+        "path": [
+          "services",
+          "app",
+          "environment",
+          "APP_IMAGE"
+        ],
+        "before": "ghcr.io/willitmod/5tratsmack-app:0.11.23-store.42ef8e00bbdf@sha256:598071c0e8a0e01e837b1b8c375c71390d75e2180673ea5dff1af1b613f50404",
+        "after": "ghcr.io/willitmod/5tratsmack-app:0.11.24@sha256:683bdfe30ca109427f6f2d3d302fb23792118faf94aa6f021ba7e284eccd498d"
+      },
+      {
+        "path": [
+          "services",
+          "app",
+          "environment",
+          "APP_VERSION"
+        ],
+        "before": "0.11.23-dev",
+        "after": "0.11.24-dev"
+      },
+      {
+        "path": [
+          "services",
+          "app",
+          "environment",
+          "FIVETRAT_RELEASE_TAG"
+        ],
+        "before": "0.11.23-dev",
+        "after": "0.11.24-dev"
+      },
+      {
+        "path": [
+          "services",
+          "app",
+          "environment",
+          "APP_REVISION"
+        ],
+        "before": "42ef8e00bbdfe67dbade44ef6c56aa0f2676c986",
+        "after": "760a2c89f6b5e96fef36fc4cb8e19c2ebcbccd38"
+      }
+    ]
+  },
+  "packageFiles": {
+    "willitmod-dev-5tratsmack/5tratstore-app.yml": {
+      "beforeSHA256": "13637bf3f2a8f99505ca521900beb68a32c2d8c6e1629b3bbf4449e3223f5b56",
+      "sha256": "421614037d0390111c6d4bc7677be67740f0b125534335fc51e4347dd7714d30",
+      "mode": "0o644"
+    },
+    "willitmod-dev-5tratsmack/LICENSES.md": {
+      "beforeSHA256": "27258667b6e645d9d5064c424b9c3947b9dbf2b6ec38d8f8d221328fa54a3d10",
+      "sha256": "27258667b6e645d9d5064c424b9c3947b9dbf2b6ec38d8f8d221328fa54a3d10",
+      "mode": "0o644"
+    },
+    "willitmod-dev-5tratsmack/docker-compose.yml": {
+      "beforeSHA256": "7dcd65ad8946a41b46cce7cfd445ac54694ad24d8207de76b4acb5623eef295c",
+      "sha256": "bfc142865e334ae6304f9378a1f59d9b105318d4347a060a49c9bcb067534114",
+      "mode": "0o644"
+    },
+    "willitmod-dev-5tratsmack/exports.sh": {
+      "beforeSHA256": "c3682dc2c7bc3a4bef1b54913741e0ba48a2223974081376a4345fc371b75a14",
+      "sha256": "c3682dc2c7bc3a4bef1b54913741e0ba48a2223974081376a4345fc371b75a14",
+      "mode": "0o755"
+    },
+    "willitmod-dev-5tratsmack/icon.png": {
+      "beforeSHA256": "bd5787184624cea7bcf087ca0a1e4db8ac7ebb56c4e12feeba1b0d3553a5773a",
+      "sha256": "bd5787184624cea7bcf087ca0a1e4db8ac7ebb56c4e12feeba1b0d3553a5773a",
+      "mode": "0o644"
+    },
+    "willitmod-dev-5tratsmack/images/1.png": {
+      "beforeSHA256": "e6e6cb263ca8e5dcf712989886054a091e6c4dd7e5dcedc62b3039bb61c8314f",
+      "sha256": "e6e6cb263ca8e5dcf712989886054a091e6c4dd7e5dcedc62b3039bb61c8314f",
+      "mode": "0o644"
+    },
+    "willitmod-dev-5tratsmack/umbrel-app.yml": {
+      "beforeSHA256": "13637bf3f2a8f99505ca521900beb68a32c2d8c6e1629b3bbf4449e3223f5b56",
+      "sha256": "421614037d0390111c6d4bc7677be67740f0b125534335fc51e4347dd7714d30",
+      "mode": "0o644"
+    }
+  },
+  "readme": {
+    "beforeSHA256": "116ec0af824984684650e42830157a9c01f9785dd51fb12ca6b361eed016a061",
+    "sha256": "2054625ae1c19edf8a80561c091d2174c5643cd0e3713220f2ccfb06b7c6d9b9"
+  },
+  "historicalReceiptsRetained": true,
+  "publication": {
+    "path": "release-records/smack-0.11.24-protected-image.json",
+    "sha256": "16d790ba245fc3d629b4331e5ded7a4fa89957d0ecbd3033e0654ea89ffe8ad9"
+  }
+}

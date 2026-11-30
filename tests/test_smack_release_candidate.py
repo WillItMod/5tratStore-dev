@@ -71,7 +71,7 @@ class SmackReleaseTests(unittest.TestCase):
                          'SMACK-RELEASE-2026-10-01.json', 'SMACK-PUBLISHED-IMAGES-2026-10-01.json',
                          'POOL-RETENTION-2026-10-01.json', 'RECOVERY-2026-10-02.json', 'SMACK-ALERTS-2026-10-02.json', 'SMACK-HERO-2026-10-15.json',
                          'APP-VERSION-NORMALIZATION-2026-10-15.json', 'SMACK-STORE-UPDATE-2026-10-15.json',
-                         'scripts/smack_store_release.py', 'release-records/smack-0.11.23-store-image.json',
+                         'scripts/smack_store_release.py', 'SMACK-WORKER-FLEET-2026-11-30.json', 'release-records/smack-0.11.24-protected-image.json', 'release-records/smack-0.11.23-store-image.json',
                          'release-records/smack-0.11.23-platform-delivery.json', 'tests/test_smack_platform_delivery.py']:
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_bytes((ROOT / name).read_bytes())
