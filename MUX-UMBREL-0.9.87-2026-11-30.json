@@ -1,0 +1,69 @@
+{
+  "appId": "willitmod-dev-5tratmux",
+  "channel": "DEV",
+  "imageRef": "ghcr.io/willitmod/5tratmux-app:0.9.87-umbrel-dev@sha256:8c75c03c80174c67fd1eaedf5028b5ac521ffb60b550227a90322dbeee2064e4",
+  "localAIImageRef": "ghcr.io/willitmod/5tratmux-app:local-ai-0.1.11-umbrel@sha256:1d43ac1c696733f4d2eb3097b4c8ea501091be0489921ebf53a44fffe333314f",
+  "localAIPlatforms": {
+    "amd64": {
+      "configDigest": "sha256:1876e73dd8af2d63286d0e3588b245a09e1ae8ab930ee1aa4c78b11d8d5610b3",
+      "manifestDigest": "sha256:33fd976093e46271757c52f2cbe6fd5097c0a1141cf384fe4e2851d881450a8e"
+    },
+    "arm64": {
+      "configDigest": "sha256:013b202ab399cb11157c88a4c9bdcebfe2f07b3c1653e16d0000bb3f38f79e4a",
+      "manifestDigest": "sha256:e67e095d87b6c87020785ab63c82ca0e0f451aa7a537ff11ebb02e12bfdc5d96"
+    }
+  },
+  "packageFiles": {
+    "willitmod-dev-5tratmux/data/.gitkeep": {
+      "mode": "0o644",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "willitmod-dev-5tratmux/docker-compose.yml": {
+      "mode": "0o644",
+      "sha256": "d44a371af24c00002e3b80af4a207ee83005086ad29c80ca69396fb9881f692b"
+    },
+    "willitmod-dev-5tratmux/hooks/pre-start": {
+      "mode": "0o755",
+      "sha256": "fb25f9246aff606a00567ec0a0333b49397bf988b30deaff0c3da5baaaa4eb6e"
+    },
+    "willitmod-dev-5tratmux/icon.png": {
+      "mode": "0o644",
+      "sha256": "3eef68f8307de4df7a43386b2dbc3cdaa2b9e97423c93945c18e6be3256ad9e8"
+    },
+    "willitmod-dev-5tratmux/umbrel-app.yml": {
+      "mode": "0o644",
+      "sha256": "5c8bd5a8ea24cdac1ff6d2d445d9c177898ca6d805676947d086039bd541fe0a"
+    }
+  },
+  "platforms": {
+    "amd64": {
+      "configDigest": "sha256:e980bff8fa019f56813aa7667a57047b06850e1914372a6ce69f147ac3e4d810",
+      "manifestDigest": "sha256:8b533bbcf854d0fb05606135891994de636e80fc2ee3f59ef0635a9aea35acb7"
+    },
+    "arm64": {
+      "configDigest": "sha256:c588c90470bd2cc169cb62fe37231c87066e04f8023ea00d5bf90c599129b7bc",
+      "manifestDigest": "sha256:c500c540a6133b9d958869b311a2af20874892187fe7ed6d89962c124cf41688"
+    }
+  },
+  "predecessor": {
+    "delivery": {
+      "path": "release-records/mux-umbrel-0.9.85-dev-delivery.json",
+      "sha256": "3017e33bd53708f3a095fa49fb6bf7ff67b3fa1e5570b4466868d608161fd582"
+    },
+    "record": "MUX-UMBREL-0.9.85-2026-10-20.json",
+    "sha256": "722b23f2a81cdf9c8aef5a6f39c5285b262574ff0d9b0dc1604613b5827cc5aa"
+  },
+  "previousReleaseNotes": "Adds per-miner exclusion from MUX attacks while retaining AI routing. Fits expanded route details inside miner cards, corrects block device and control history, and refreshes cached controls. Local AI remains available without a licence; the Local AI companion is unchanged.",
+  "publication": {
+    "path": "release-records/mux-087-dev-evidence.json",
+    "sha256": "98b431d44a8458ebb4da4a6282b3c9d0230e1e871b325b3ca660fd46458aa393"
+  },
+  "schemaVersion": 1,
+  "source": {
+    "sourceRevision": "07a36c699b9da74614b4fa7e5abfebef9e5f6ced",
+    "sourceTree": "0a6956e42c21cb5e665e07dfe8a8b2c2033fabbc"
+  },
+  "status": "reconciled-existing-publication",
+  "storeReleaseCommit": "80068694f882d44401d92ed04e9ae029e59ae5b8",
+  "version": "0.9.87-dev"
+}
