@@ -174,6 +174,13 @@ def validate_baseline(root=ROOT):
         mux = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mux)
         mux.validate(root)
+    bch2_node = None
+    if (root / 'BCH2-NODE-2026-12-03.json').is_file():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('bch2_node_powpow_predecessor', root / 'scripts/bch2_node_release.py')
+        bch2_node = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bch2_node)
+        bch2_node.validate(root)
     for name in protected:
         path = root / name
         assert path.is_file() and not path.is_symlink(), f"Protected predecessor file missing: {name}"
@@ -188,6 +195,8 @@ def validate_baseline(root=ROOT):
             raw = smack.previous_worker_bytes(root, name, raw)
         if mux is not None and name.startswith(mux.APP + '/'):
             raw = mux.previous_package_bytes(root, name, raw)
+        if bch2_node is not None and name.startswith(bch2_node.APP + '/'):
+            raw = bch2_node.previous_bytes(root, name, raw)
         assert raw == baseline_bytes(name, root), f"Protected predecessor file changed: {name}"
         mode = git(root, "ls-tree", BASELINE, "--", name).decode().split()[0]
         assert stat.S_IMODE(path.stat().st_mode) == int(mode, 8) & 0o777, f"Protected predecessor mode changed: {name}"
