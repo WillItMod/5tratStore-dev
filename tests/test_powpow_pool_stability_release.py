@@ -19,6 +19,21 @@ SYNTHETIC_IMAGE = release.IMAGE_TAG + "@sha256:" + "1" * 64
 
 
 class PowPowPoolStabilityTests(unittest.TestCase):
+
+    def test_historical_gate_admits_exact_bch2_node_release_and_rejects_package_drift(self):
+        release.validate_baseline(ROOT)
+        original_read = Path.read_bytes
+        for filename in ('docker-compose.yml', 'exports.sh'):
+            target = ROOT / 'willitmod-dev-axebch2' / filename
+            changed = original_read(target) + b'\n# unreviewed BCH2 package change\n'
+
+            def read_bytes(path):
+                return changed if path == target else original_read(path)
+
+            with self.subTest(filename=filename), patch.object(Path, 'read_bytes', read_bytes), \
+                    self.assertRaisesRegex(AssertionError, 'Unreviewed BCH2 node package bytes'):
+                release.validate_baseline(ROOT)
+
     def test_historical_other_app_gate_admits_only_the_three_frozen_pool_files(self):
         older = '88c855af13a1570f70a4e705cb34a0bc4dcdcb6c'
         reviewed = {release.APP + '/' + name for name in ('docker-compose.yml', *release.MANIFESTS)}

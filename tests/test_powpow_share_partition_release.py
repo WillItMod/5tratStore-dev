@@ -20,6 +20,21 @@ SYNTHETIC_IMAGE = SYNTHETIC_TAG + "@sha256:" + "1" * 64
 
 
 class PowPowSharePartitionTests(unittest.TestCase):
+
+    def test_historical_gate_admits_exact_bch2_node_release_and_rejects_package_drift(self):
+        release.validate_baseline(ROOT)
+        original_read = Path.read_bytes
+        for filename in ('docker-compose.yml', 'exports.sh'):
+            target = ROOT / 'willitmod-dev-axebch2' / filename
+            changed = original_read(target) + b'\n# unreviewed BCH2 package change\n'
+
+            def read_bytes(path):
+                return changed if path == target else original_read(path)
+
+            with self.subTest(filename=filename), patch.object(Path, 'read_bytes', read_bytes), \
+                    self.assertRaisesRegex(AssertionError, 'Unreviewed BCH2 node package bytes'):
+                release.validate_baseline(ROOT)
+
     def test_stability_history_normalizes_only_the_exact_partition_successor(self):
         spec = importlib.util.spec_from_file_location('retained_stability', ROOT / 'scripts/powpow_pool_stability_release.py')
         stability = importlib.util.module_from_spec(spec)
